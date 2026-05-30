@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centralized Learning Spaces · BRITFRIT 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#01586A;--teal-dark:#013D4B;--teal-mid:#028090;--teal-soft:#03A4BD;
+  --teal-light:#E0F4F7;--teal-pale:#F0FAFB;
+  --cream:#F9F4EE;--cream-dark:#F0E8DF;
+  --amber:#E8A045;--amber-dark:#C47D1E;--amber-light:#FDF0DC;
+  --green:#2D9C60;--green-light:#DCFCE7;
+  --blue:#3B72D6;--blue-light:#DBEAFE;
+  --red:#C94040;--red-light:#FEE2E2;
+  --orange:#E0622A;--orange-light:#FFF0E8;
+  --violet:#6B35C4;--violet-light:#F3E8FF;
+  --dark:#1A1A1A;--dark2:#2C2C2C;--mid:#5A5A5A;--light:#A0A0A0;
+  --border:#E0D8CF;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --nav-h:62px;
+  --page-max:960px;
+  --radius:14px;--radius-sm:8px;--radius-lg:20px;
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.13);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);background:var(--cream);color:var(--dark);overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--cream-dark)}
+::-webkit-scrollbar-thumb{background:var(--teal-mid);border-radius:3px}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--sans);cursor:pointer}
+input,textarea,select{font-family:var(--sans)}
+
+/* ═══════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════ */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--nav-h);background:var(--teal-dark);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;gap:1rem;
+  box-shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-brand{
+  font-family:var(--serif);font-size:1rem;color:#fff;
+  white-space:nowrap;flex-shrink:0;letter-spacing:0.01em;
+}
+.nav-brand span{color:var(--amber)}
+.nav-links{
+  display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;flex:1;
+}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-btn{
+  display:flex;align-items:center;gap:5px;
+  font-size:0.7rem;font-weight:500;letter-spacing:0.03em;
+  color:rgba(255,255,255,0.62);padding:5px 11px;border-radius:20px;
+  border:1px solid transparent;background:none;
+  white-space:nowrap;cursor:pointer;transition:all 0.18s;
+}
+.nav-btn:hover,.nav-btn.active{
+  color:#fff;background:rgba(255,255,255,0.12);
+  border-color:rgba(255,255,255,0.22);
+}
+.nav-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* Monroe step indicator */
+#monroe-bar{
+  position:fixed;top:var(--nav-h);left:0;right:0;z-index:199;
+  background:var(--teal-dark);border-top:1px solid rgba(255,255,255,0.08);
+  padding:0 1.5rem;height:32px;display:flex;align-items:center;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+}
+#monroe-bar::-webkit-scrollbar{display:none}
+.monroe-step{
+  display:flex;align-items:center;gap:0;flex-shrink:0;
+}
+.monroe-step-label{
+  font-size:0.62rem;font-weight:600;letter-spacing:0.08em;
+  padding:3px 12px;border-radius:20px;color:rgba(255,255,255,0.4);
+  text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+  white-space:nowrap;
+}
+.monroe-step-label.active{
+  background:rgba(255,255,255,0.12);color:#fff;
+}
+.monroe-step-label.done{color:var(--amber);opacity:0.7}
+.monroe-arrow{font-size:0.55rem;color:rgba(255,255,255,0.2);padding:0 3px}
+
+/* Progress fill */
+#progress{
+  position:fixed;top:calc(var(--nav-h)+32px);left:0;right:0;z-index:198;
+  height:2px;background:var(--teal-light);
+}
+#progress-fill{height:100%;background:var(--amber);width:0%;transition:width 0.15s}
+
+/* ═══════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════ */
+#app{padding-top:calc(var(--nav-h)+32px+2px)}
+.page{
+  display:none;min-height:calc(100vh - var(--nav-h) - 34px);
+  animation:fadeUp 0.4s ease both;
+}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ═══════════════════════════════════
+   SHARED LAYOUT
+═══════════════════════════════════ */
+.wrap{max-width:var(--page-max);margin:0 auto;padding:3rem 2rem 4rem}
+.wrap-wide{max-width:1100px;margin:0 auto;padding:3rem 2rem 4rem}
+
+.section-header{margin-bottom:2.5rem}
+.stage-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:0.68rem;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;margin-bottom:1.1rem;
+}
+.pg-title{
+  font-family:var(--serif);font-size:clamp(2rem,4.5vw,3rem);
+  font-weight:400;line-height:1.15;letter-spacing:-0.01em;
+  margin-bottom:0.65rem;
+}
+.pg-sub{font-size:1rem;color:var(--mid);line-height:1.7;max-width:640px}
+
+/* Cards */
+.card{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+  box-shadow:var(--shadow);transition:transform 0.2s,box-shadow 0.2s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--sans);font-size:0.88rem;font-weight:600;
+  padding:0.65rem 1.6rem;border-radius:30px;border:none;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.01em;
+  text-decoration:none;
+}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-amber:hover{background:var(--amber-dark);transform:translateY(-1px)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal-mid);transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#236b49;transform:translateY(-1px)}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-orange:hover{background:#c44f1a;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid currentColor}
+
+/* Divider */
+.divider{width:48px;height:3px;border-radius:2px;margin:1.5rem 0}
+
+/* Quote */
+.pull-quote{
+  border-left:4px solid var(--amber);padding:1rem 1.5rem;
+  margin:2rem 0;border-radius:0 var(--radius) var(--radius) 0;
+  background:var(--amber-light);
+}
+.pull-quote p{
+  font-family:var(--serif);font-style:italic;
+  font-size:1.1rem;line-height:1.65;color:var(--dark2);
+}
+
+/* Tags */
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:0.7rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+}
+.tag::before{content:'●';font-size:7px}
+
+/* Utility */
+.mt1{margin-top:.5rem}.mt2{margin-top:1rem}.mt3{margin-top:1.5rem}.mt4{margin-top:2rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════
+   PAGE 1 — HOME
+═══════════════════════════════════ */
+#page-home{background:var(--cream)}
+.hero{
+  background:var(--teal-dark);
+  position:relative;overflow:hidden;
+  padding:4rem 2rem 5rem;
+}
+.hero-inner{max-width:var(--page-max);margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:3rem;align-items:center}
+@media(max-width:700px){.hero-inner{grid-template-columns:1fr}}
+.hero-orb{
+  position:absolute;right:-100px;top:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:rgba(2,128,144,0.18);pointer-events:none;
+}
+.hero-orb2{
+  position:absolute;left:-60px;bottom:-80px;
+  width:280px;height:280px;border-radius:50%;
+  background:rgba(232,160,69,0.1);pointer-events:none;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--amber);border:1px solid rgba(232,160,69,0.4);
+  padding:5px 14px;border-radius:20px;margin-bottom:1.4rem;
+}
+.hero-tag-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{
+  font-family:var(--serif);font-size:clamp(2.4rem,5.5vw,3.8rem);
+  font-weight:400;color:#fff;line-height:1.12;letter-spacing:-0.02em;
+  margin-bottom:.5rem;
+}
+.hero-title em{font-style:normal;color:var(--amber)}
+.hero-desc{font-size:1rem;color:rgba(255,255,255,.6);max-width:480px;line-height:1.75;margin-bottom:2rem}
+.hero-meta{display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.hero-meta-item .label{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:2px}
+.hero-meta-item .val{font-size:.9rem;color:rgba(255,255,255,.82);font-weight:500}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+
+/* Journey roadmap */
+.roadmap{display:flex;flex-direction:column;gap:0;position:relative;padding-left:1.2rem;min-width:230px}
+.roadmap::before{content:'';position:absolute;left:10px;top:18px;bottom:18px;width:1.5px;background:rgba(255,255,255,0.1)}
+.rm-item{
+  display:flex;align-items:center;gap:12px;padding:9px 0;
+  cursor:pointer;text-decoration:none;
+}
+.rm-item:hover .rm-num{transform:scale(1.12)}
+.rm-num{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:600;color:#fff;flex-shrink:0;
+  transition:transform .2s;position:relative;z-index:1;
+  border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+}
+.rm-text .title{font-size:.85rem;color:#fff;font-weight:500}
+.rm-text .sub{font-size:.75rem;color:rgba(255,255,255,.45)}
+
+/* Workshop overview */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:2rem}
+.overview-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem;text-align:center;
+  transition:transform .2s,box-shadow .2s;
+}
+.overview-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.ov-icon{
+  width:48px;height:48px;border-radius:12px;
+  margin:0 auto .75rem;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+}
+.ov-title{font-size:.88rem;font-weight:600;color:var(--dark);margin-bottom:3px}
+.ov-desc{font-size:.78rem;color:var(--mid);line-height:1.5}
+
+/* Monroe sequence strip */
+.monroe-strip{
+  background:var(--teal-dark);border-radius:var(--radius-lg);
+  padding:1.5rem;margin-top:2.5rem;overflow:hidden;position:relative;
+}
+.monroe-strip::before{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.monroe-strip h3{font-family:var(--serif);color:#fff;font-size:1.1rem;font-weight:400;margin-bottom:1.1rem}
+.ms-steps{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.ms-steps::-webkit-scrollbar{display:none}
+.ms-step{
+  display:flex;align-items:center;gap:0;flex-shrink:0;
+}
+.ms-label{
+  background:rgba(255,255,255,0.08);color:rgba(255,255,255,.6);
+  padding:8px 16px;border-radius:30px;font-size:.75rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;white-space:nowrap;
+}
+.ms-label.s1{background:rgba(234,67,53,0.2);color:#ff9999}
+.ms-label.s2{background:rgba(232,160,69,0.18);color:var(--amber)}
+.ms-label.s3{background:rgba(1,128,144,0.22);color:#80d8e8}
+.ms-label.s4{background:rgba(45,156,96,0.2);color:#80e0b0}
+.ms-label.s5{background:rgba(107,53,196,0.2);color:#c4a0f8}
+.ms-label:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.ms-arrow{color:rgba(255,255,255,0.2);padding:0 6px;font-size:.7rem}
+
+/* ═══════════════════════════════════
+   PAGE 2 — WHO'S HERE
+═══════════════════════════════════ */
+#page-whos-here{background:#fff}
+.doc-frame{border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--blue-light);margin-top:1.5rem}
+.doc-topbar{background:#4285F4;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.doc-topbar .name{font-size:.82rem;font-weight:500;color:#fff;flex:1}
+.doc-topbar .open-btn{
+  font-size:.72rem;color:rgba(255,255,255,.8);
+  border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:20px;
+  background:none;cursor:pointer;transition:all .2s;font-family:var(--sans);
+}
+.doc-topbar .open-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.doc-body{background:#fff;padding:2rem}
+.doc-title{font-family:var(--serif);font-size:1.4rem;font-weight:400;color:var(--dark);margin-bottom:.4rem}
+.doc-subtitle{font-size:.85rem;color:var(--mid);margin-bottom:1.5rem}
+.doc-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.doc-table th{background:#E8F0FE;color:#1a73e8;padding:9px 14px;text-align:left;font-weight:600;font-size:.75rem;letter-spacing:.04em;border:1px solid #d2e3fc}
+.doc-table td{padding:10px 14px;border:1px solid #f0f0f0;color:var(--dark2);vertical-align:top}
+.doc-table tr:nth-child(even) td{background:#fafafa}
+.doc-table .placeholder{color:#bbb;font-style:italic}
+.doc-table .facilitator{color:var(--teal);font-weight:500}
+
+/* Suggested questions box */
+.suggest-box{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;margin-top:1.5rem;
+}
+.suggest-box h3{font-size:.92rem;font-weight:600;color:var(--teal-dark);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.suggest-box h3::before{content:'💡';font-size:1rem}
+.suggest-list{display:flex;flex-direction:column;gap:8px}
+.suggest-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:.75rem 1rem;font-size:.85rem;
+}
+.sq-num{
+  width:24px;height:24px;border-radius:50%;background:var(--blue);
+  color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.sq-text{line-height:1.55;color:var(--dark2)}
+.sq-purpose{font-size:.75rem;color:var(--mid);margin-top:3px;font-style:italic}
+
+.qr-strip{
+  display:flex;align-items:center;gap:1.5rem;
+  background:var(--blue-light);border-radius:var(--radius);
+  padding:1.1rem 1.5rem;margin-top:1.25rem;
+}
+.qr-placeholder{
+  width:76px;height:76px;border-radius:10px;
+  background:#fff;border:2px dashed #93C5FD;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;color:#93C5FD;font-weight:700;text-align:center;line-height:1.5;
+  flex-shrink:0;
+}
+.qr-info h4{font-size:.88rem;font-weight:600;color:#1e3a8a;margin-bottom:4px}
+.qr-info p{font-size:.8rem;color:#3b82f6;line-height:1.6}
+
+/* SVG illustration container */
+.illus{display:flex;justify-content:center;margin:1.5rem 0}
+
+/* ═══════════════════════════════════
+   PAGE 3 — CHALLENGE
+═══════════════════════════════════ */
+#page-challenge{background:var(--cream)}
+.challenge-hero{
+  background:var(--teal-dark);border-radius:var(--radius-lg);
+  padding:2.5rem;margin-bottom:2rem;position:relative;overflow:hidden;
+}
+.challenge-hero::after{
+  content:'"';font-family:var(--serif);font-size:12rem;
+  color:rgba(255,255,255,0.05);position:absolute;right:1rem;bottom:-2rem;
+  line-height:1;pointer-events:none;
+}
+.challenge-hero h2{font-family:var(--serif);font-size:1.8rem;color:#fff;font-weight:400;margin-bottom:1rem;line-height:1.3}
+.challenge-hero p{font-size:.95rem;color:rgba(255,255,255,.65);line-height:1.7;max-width:560px}
+
+.setup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:1.5rem}
+@media(max-width:640px){.setup-grid{grid-template-columns:repeat(2,1fr)}}
+.setup-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.1rem;transition:transform .2s;
+}
+.setup-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.sc-icon{font-size:1.4rem;margin-bottom:.5rem}
+.sc-text{font-size:.83rem;color:var(--dark2);line-height:1.5}
+
+.q-cards{display:flex;flex-direction:column;gap:10px}
+.q-card{
+  background:#fff;border:1px solid var(--border);
+  border-left:4px solid var(--red);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.85rem 1.1rem;
+  font-size:.92rem;font-style:italic;color:var(--dark2);
+  display:flex;align-items:center;gap:10px;
+  transition:transform .2s;
+}
+.q-card:hover{transform:translateX(4px)}
+.q-card-icon{font-size:1.1rem;flex-shrink:0}
+
+.learner-cards{display:flex;flex-direction:column;gap:10px}
+.learner-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:.85rem 1rem;display:flex;align-items:center;gap:12px;font-size:.88rem;
+}
+.lc-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
+.impact-banner{
+  background:var(--red);color:#fff;border-radius:var(--radius);
+  padding:1.1rem 1.5rem;margin-top:1.5rem;
+  font-size:.95rem;font-weight:600;text-align:center;letter-spacing:.01em;
+}
+.insight-teal{
+  background:var(--teal);color:#fff;border-radius:var(--radius);
+  padding:1.1rem 1.5rem;margin-top:1rem;font-size:.95rem;font-weight:600;text-align:center;
+}
+
+.before-after{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:center;margin-top:1.5rem;
+}
+.ba-box{border-radius:var(--radius);padding:1.25rem 1.5rem}
+.ba-arrow{font-size:2rem;color:var(--light);padding:0 1rem;text-align:center}
+
+/* ═══════════════════════════════════
+   PAGE 4 — YOUR PRACTICE (Survey 1)
+═══════════════════════════════════ */
+#page-survey1{background:#fff}
+.form-wrap{border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--green-light);margin-top:1.5rem}
+.form-bar{background:var(--green);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.form-bar .fname{font-size:.82rem;font-weight:500;color:#fff;flex:1}
+.form-bar .flink{font-size:.72rem;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:20px;background:none;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.form-bar .flink:hover{background:rgba(255,255,255,.15);color:#fff}
+.form-body{background:#fff;padding:2rem}
+.form-title{font-family:var(--serif);font-size:1.35rem;font-weight:400;margin-bottom:.3rem}
+.form-desc{font-size:.85rem;color:var(--mid);margin-bottom:1.75rem;line-height:1.6}
+.fq{margin-bottom:1.5rem}
+.fq label{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;font-weight:500;color:var(--dark);margin-bottom:8px}
+.fq-num{
+  width:24px;height:24px;border-radius:50%;background:var(--green);
+  color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.radio-grp{display:flex;flex-direction:column;gap:6px;padding-left:34px}
+.radio-opt{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border-radius:8px;border:1px solid var(--border);font-size:.85rem;cursor:pointer;transition:all .15s;
+}
+.radio-opt:hover{background:var(--green-light);border-color:#86EFAC}
+.radio-opt input{accent-color:var(--green);cursor:pointer}
+.text-input{
+  width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);
+  font-size:.88rem;font-family:var(--sans);outline:none;transition:border-color .2s;
+  background:#fff;color:var(--dark);
+}
+.text-input:focus{border-color:var(--green)}
+textarea.text-input{resize:vertical;min-height:80px}
+.form-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.live-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.75rem;font-weight:600;color:var(--amber-dark);
+  padding:5px 12px;border-radius:20px;background:var(--amber-light);border:1px solid var(--amber);
+}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--amber-dark);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+.why-ask{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;margin-top:1.5rem;
+}
+.why-ask h3{font-size:.88rem;font-weight:600;color:var(--teal-dark);margin-bottom:.85rem;display:flex;align-items:center;gap:7px}
+.why-item{display:flex;gap:12px;padding:.65rem 0;border-bottom:1px solid var(--border);font-size:.83rem}
+.why-item:last-child{border-bottom:none}
+.why-q{font-weight:500;color:var(--dark);min-width:160px;flex-shrink:0}
+.why-r{color:var(--mid);line-height:1.5}
+
+/* ═══════════════════════════════════
+   PAGE 5 — THE SOLUTION
+═══════════════════════════════════ */
+#page-solution{background:var(--cream)}
+.program-banner{
+  background:var(--teal-light);border-radius:var(--radius-lg);
+  padding:1.5rem 2rem;margin-bottom:2rem;
+  display:flex;gap:1.5rem;align-items:flex-start;
+}
+.pb-icon{
+  width:52px;height:52px;border-radius:14px;background:var(--teal);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+}
+.pb-content h3{font-size:1.05rem;font-weight:600;color:var(--teal-dark);margin-bottom:.3rem}
+.pb-content p{font-size:.88rem;color:#0F7080;line-height:1.65}
+.pb-content .pb-key{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:6px}
+.pb-tag{font-size:.72rem;font-weight:600;padding:3px 11px;border-radius:20px;background:rgba(1,88,106,.12);color:var(--teal-dark)}
+
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:1.5rem}
+@media(max-width:680px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+.feat-tile{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem;display:flex;align-items:center;gap:10px;
+  transition:transform .2s,box-shadow .2s;
+}
+.feat-tile:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.feat-chip{
+  width:36px;height:36px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.feat-label{font-size:.82rem;font-weight:500;color:var(--dark)}
+
+.principle-bar{
+  background:var(--teal-dark);color:#fff;border-radius:var(--radius);
+  padding:1.1rem 1.5rem;margin-top:1.5rem;
+  text-align:center;font-size:.92rem;font-weight:500;letter-spacing:.01em;
+  line-height:1.6;
+}
+
+.tools-showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:1.5rem}
+.tool-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.1rem;text-align:center;transition:transform .2s;
+}
+.tool-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tool-logo{
+  width:44px;height:44px;border-radius:12px;margin:0 auto .75rem;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.tool-name{font-size:.88rem;font-weight:600;color:var(--dark);margin-bottom:3px}
+.tool-role{font-size:.76rem;color:var(--mid);line-height:1.5}
+
+/* ═══════════════════════════════════
+   PAGE 6 — DEMO
+═══════════════════════════════════ */
+#page-demo{background:#fff}
+.browser-frame{border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--teal-light);margin-top:1.5rem}
+.browser-bar{background:var(--teal);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.browser-dots{display:flex;gap:5px}
+.browser-dots span{width:10px;height:10px;border-radius:50%}
+.url-bar{flex:1;background:rgba(255,255,255,.15);border-radius:20px;padding:4px 14px;font-size:.72rem;color:rgba(255,255,255,.75);font-family:monospace}
+.browser-inner{background:var(--teal-pale);padding:3rem 2rem;display:flex;flex-direction:column;align-items:center;gap:1.5rem;min-height:220px;justify-content:center;text-align:center}
+.browser-inner p{font-size:.9rem;color:var(--mid);max-width:480px;line-height:1.7}
+
+.walkthrough-steps{margin-top:1.5rem;display:flex;flex-direction:column;gap:0}
+.wt-step{
+  display:flex;gap:16px;padding:1rem 0;border-bottom:1px solid var(--border);align-items:flex-start;
+}
+.wt-step:last-child{border-bottom:none}
+.wt-num{
+  width:32px;height:32px;border-radius:50%;background:var(--teal);
+  color:#fff;font-size:.82rem;font-weight:700;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.wt-content h4{font-size:.9rem;font-weight:600;color:var(--dark);margin-bottom:3px}
+.wt-content p{font-size:.83rem;color:var(--mid);line-height:1.55}
+
+.hands-on{
+  background:var(--amber-light);border:1.5px solid var(--amber);
+  border-radius:var(--radius-lg);padding:1.5rem 2rem;margin-top:1.5rem;
+}
+.hands-on h3{font-size:1rem;font-weight:600;color:var(--amber-dark);margin-bottom:.85rem;display:flex;align-items:center;gap:8px}
+.hands-on-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.hands-on-steps{grid-template-columns:1fr}}
+.ho-step{
+  background:#fff;border-radius:var(--radius-sm);padding:.85rem 1rem;
+  font-size:.83rem;color:var(--dark2);line-height:1.55;
+  border:1px solid var(--amber);
+}
+.ho-step strong{display:block;color:var(--amber-dark);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1.5rem}
+@media(max-width:560px){.dp-grid{grid-template-columns:1fr}}
+.dp-card{
+  background:var(--teal-light);border-radius:var(--radius-sm);
+  padding:1rem 1.1rem;border-left:3px solid var(--teal-mid);
+}
+.dp-card strong{display:block;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:4px}
+.dp-card p{font-size:.84rem;color:var(--teal-dark);line-height:1.55}
+
+/* ═══════════════════════════════════
+   PAGE 7 — WHAT CHANGED
+═══════════════════════════════════ */
+#page-results{background:var(--cream)}
+.results-layout{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:start;margin-top:1.5rem}
+@media(max-width:600px){.results-layout{grid-template-columns:1fr}}
+.stat-ring{
+  width:160px;height:160px;border-radius:50%;
+  background:var(--green);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 0 0 8px rgba(45,156,96,.15);
+}
+.stat-num{font-family:var(--serif);font-size:3.5rem;font-weight:400;color:#fff;line-height:1}
+.stat-sub{font-size:.65rem;color:rgba(255,255,255,.82);text-align:center;padding:0 12px;margin-top:5px;line-height:1.4}
+
+.shift-card{
+  background:var(--green-light);border:1px solid #86EFAC;
+  border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:1.1rem;
+}
+.shift-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
+.shift-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shift-from{font-size:.92rem;color:var(--orange);font-style:italic}
+.shift-arr{font-size:1.4rem;color:var(--green);font-weight:700}
+.shift-to{font-size:.92rem;color:var(--green);font-style:italic;font-weight:500}
+
+.quotes-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:1.5rem}
+@media(max-width:560px){.quotes-grid{grid-template-columns:1fr}}
+.quote-tile{
+  background:#fff;border-radius:var(--radius-sm);
+  padding:1rem 1.1rem;position:relative;
+  border:1px solid var(--border);
+}
+.quote-tile::before{
+  content:'"';font-family:var(--serif);font-size:3rem;
+  color:var(--teal-light);position:absolute;top:2px;left:8px;line-height:1;pointer-events:none;
+}
+.quote-tile p{font-size:.88rem;font-style:italic;color:var(--dark2);line-height:1.6;padding-left:.5rem}
+
+.transformation{
+  background:var(--teal);color:#fff;border-radius:var(--radius-lg);
+  padding:2rem;margin-top:2rem;display:grid;
+  grid-template-columns:1fr 1fr;gap:1.5rem;
+}
+@media(max-width:560px){.transformation{grid-template-columns:1fr}}
+.transform-item h4{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:.5rem}
+.transform-item p{font-size:1.05rem;color:#fff;font-weight:500;line-height:1.45}
+.support-banner{
+  background:var(--green);color:#fff;border-radius:var(--radius);
+  padding:1.1rem 1.5rem;margin-top:1.5rem;text-align:center;
+  font-weight:600;font-size:.95rem;letter-spacing:.01em;
+}
+
+/* ═══════════════════════════════════
+   PAGE 8 — TAKE IT BACK
+═══════════════════════════════════ */
+#page-action{background:#fff}
+.action-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:1.5rem}
+@media(max-width:560px){.action-cards{grid-template-columns:1fr}}
+.action-card{border-radius:var(--radius);padding:1.4rem;border:1.5px solid transparent;transition:transform .2s,box-shadow .2s}
+.action-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.ac-icon{font-size:1.5rem;margin-bottom:.75rem}
+.ac-title{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+.ac-desc{font-size:.83rem;line-height:1.6}
+.ac-this-week{font-size:.78rem;font-weight:600;margin-top:.5rem;padding:4px 0;border-top:1px solid rgba(0,0,0,.08)}
+
+.resource-links{display:flex;flex-direction:column;gap:8px;margin-top:1rem}
+.res-link{
+  display:flex;align-items:center;gap:12px;
+  background:#fff;border:1px solid var(--border);border-radius:10px;
+  padding:.75rem 1rem;font-size:.85rem;color:var(--teal);
+  text-decoration:none;transition:all .15s;cursor:pointer;
+}
+.res-link:hover{background:var(--teal-light);border-color:var(--teal-mid)}
+.res-link svg{flex-shrink:0;color:var(--teal-mid)}
+
+.workshop-preview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:1.5rem}
+@media(max-width:560px){.workshop-preview{grid-template-columns:1fr}}
+.wp-card{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.wp-head{padding:9px 14px;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff}
+.wp-body{padding:1rem 1.1rem;background:#fff}
+.wp-body h4{font-size:.95rem;font-weight:600;margin-bottom:.4rem;color:var(--dark)}
+.wp-body p{font-size:.82rem;color:var(--mid);line-height:1.55}
+.wp-body .wp-date{font-size:.75rem;color:var(--teal);font-weight:500;margin-top:.5rem}
+
+/* ═══════════════════════════════════
+   PAGE 9 — TAKE-AWAYS (Survey 2)
+═══════════════════════════════════ */
+#page-survey2{background:var(--cream)}
+.ta-form-wrap{border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--orange);margin-top:1.5rem}
+.ta-bar{background:var(--orange);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.ta-bar .tname{font-size:.82rem;font-weight:500;color:#fff;flex:1}
+.ta-bar .tlink{font-size:.72rem;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:20px;background:none;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.ta-bar .tlink:hover{background:rgba(255,255,255,.15);color:#fff}
+.ta-body{background:#fff;padding:2rem}
+.star-row{display:flex;gap:8px;margin-top:6px}
+.star{font-size:1.6rem;cursor:pointer;color:var(--border);transition:color .15s;line-height:1}
+.star:hover,.star.lit{color:var(--amber)}
+
+.live-results-box{
+  margin-top:1.5rem;border-radius:var(--radius-lg);
+  border:2px dashed var(--orange);
+  padding:2rem;text-align:center;background:var(--orange-light);
+}
+.live-results-box h3{font-size:1rem;font-weight:600;color:#7c2d12;margin-bottom:.4rem}
+.live-results-box p{font-size:.85rem;color:#9a3412;line-height:1.65;max-width:500px;margin:0 auto 1.25rem}
+.live-results-box .btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+.facilitator-note{
+  background:var(--teal-dark);border-radius:var(--radius-lg);
+  padding:2rem;margin-top:1.5rem;color:#fff;
+}
+.fn-title{font-family:var(--serif);font-size:1.1rem;font-weight:400;margin-bottom:.75rem}
+.fn-tips{display:flex;flex-direction:column;gap:8px}
+.fn-tip{display:flex;gap:10px;font-size:.85rem;color:rgba(255,255,255,.75);line-height:1.55}
+.fn-tip::before{content:'→';color:var(--amber);flex-shrink:0;margin-top:1px}
+
+.closing-quote{
+  border-left:4px solid var(--amber);padding:1.25rem 1.5rem;
+  margin-top:2rem;border-radius:0 var(--radius) var(--radius) 0;
+  background:var(--amber-light);
+}
+.closing-quote p{font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.7;color:var(--dark2)}
+.closing-quote cite{display:block;font-size:.8rem;color:var(--mid);margin-top:.5rem;font-style:normal;font-weight:500}
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+footer{
+  background:var(--teal-dark);padding:2.5rem 2rem;text-align:center;
+  color:rgba(255,255,255,.55);
+}
+.ft-brand{font-family:var(--serif);font-size:1.1rem;color:#fff;margin-bottom:.4rem}
+.ft-meta{font-size:.8rem;margin-bottom:1.25rem}
+.ft-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:1.5rem}
+.ft-tool{
+  display:flex;align-items:center;gap:5px;
+  font-size:.72rem;padding:4px 12px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.55);
+}
+.ft-dot{width:6px;height:6px;border-radius:50%}
+.ft-copy{font-size:.72rem;color:rgba(255,255,255,.28)}
+
+/* ═══════════════════════════════════
+   SVG ILLUSTRATIONS
+═══════════════════════════════════ */
+.illus-lg{max-width:360px;margin:2rem auto}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav id="nav">
+  <div class="nav-brand">BRITFRIT <span>·</span> 2025</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="goPage('home')"><span class="nav-dot" style="background:#028090"></span>Home</button>
+    <button class="nav-btn" onclick="goPage('whos-here')"><span class="nav-dot" style="background:#4285F4"></span>Who's Here?</button>
+    <button class="nav-btn" onclick="goPage('challenge')"><span class="nav-dot" style="background:#C94040"></span>The Challenge</button>
+    <button class="nav-btn" onclick="goPage('survey1')"><span class="nav-dot" style="background:#2D9C60"></span>Your Practice</button>
+    <button class="nav-btn" onclick="goPage('solution')"><span class="nav-dot" style="background:#01586A"></span>The Solution</button>
+    <button class="nav-btn" onclick="goPage('demo')"><span class="nav-dot" style="background:#028090"></span>Live Demo</button>
+    <button class="nav-btn" onclick="goPage('results')"><span class="nav-dot" style="background:#2D9C60"></span>What Changed</button>
+    <button class="nav-btn" onclick="goPage('action')"><span class="nav-dot" style="background:#6B35C4"></span>Take It Back</button>
+    <button class="nav-btn" onclick="goPage('survey2')"><span class="nav-dot" style="background:#E0622A"></span>Take-Aways</button>
+  </div>
+</nav>
+
+<!-- Monroe sequence bar -->
+<div id="monroe-bar">
+  <div class="monroe-step">
+    <button class="monroe-step-label s1" onclick="goPage('whos-here')">Step 1 · Attention</button>
+    <span class="monroe-arrow">›</span>
+  </div>
+  <div class="monroe-step">
+    <button class="monroe-step-label s2" onclick="goPage('challenge')">Step 2 · Need</button>
+    <span class="monroe-arrow">›</span>
+  </div>
+  <div class="monroe-step">
+    <button class="monroe-step-label s3" onclick="goPage('solution')">Step 3 · Satisfaction</button>
+    <span class="monroe-arrow">›</span>
+  </div>
+  <div class="monroe-step">
+    <button class="monroe-step-label s4" onclick="goPage('results')">Step 4 · Visualization</button>
+    <span class="monroe-arrow">›</span>
+  </div>
+  <div class="monroe-step">
+    <button class="monroe-step-label s5" onclick="goPage('action')">Step 5 · Action</button>
+  </div>
+</div>
+<div id="progress"><div id="progress-fill"></div></div>
+
+<!-- ═══ APP CONTAINER ═══ -->
+<div id="app">
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 1: HOME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-orb"></div>
+    <div class="hero-orb2"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-tag"><span class="hero-tag-dot"></span>BRITFRIT 2025 · Providence Public Library</div>
+        <h1 class="hero-title">Centralized Learning<br>Spaces to Support<br><em>Learner Success</em></h1>
+        <p class="hero-desc">A hands-on workshop exploring how Google Workspace — especially Google Sites — can transform how your students navigate, find, and engage with everything in your course.</p>
+        <div class="hero-meta">
+          <div class="hero-meta-item"><div class="label">Facilitator</div><div class="val">Senthilkumar Muthiya</div></div>
+          <div class="hero-meta-item"><div class="label">Program</div><div class="val">Professional Pathways</div></div>
+          <div class="hero-meta-item"><div class="label">Framework</div><div class="val">Monroe's Motivated Sequence</div></div>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-amber" onclick="goPage('whos-here')">Begin workshop →</button>
+          <button class="btn" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.2)" onclick="goPage('solution')">Jump to solution</button>
+        </div>
+      </div>
+      <!-- SVG: Community of learners -->
+      <div style="min-width:200px">
+        <svg viewBox="0 0 240 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:200px">
+          <!-- desk -->
+          <rect x="20" y="200" width="200" height="8" rx="4" fill="rgba(255,255,255,0.15)"/>
+          <rect x="40" y="208" width="10" height="40" rx="3" fill="rgba(255,255,255,0.1)"/>
+          <rect x="190" y="208" width="10" height="40" rx="3" fill="rgba(255,255,255,0.1)"/>
+          <!-- laptop -->
+          <rect x="80" y="160" width="80" height="50" rx="5" fill="rgba(2,128,144,0.5)"/>
+          <rect x="75" y="208" width="90" height="5" rx="2" fill="rgba(2,128,144,0.3)"/>
+          <rect x="85" y="165" width="70" height="40" rx="3" fill="rgba(255,255,255,0.15)"/>
+          <!-- screen content lines -->
+          <rect x="90" y="172" width="45" height="3" rx="1" fill="rgba(255,255,255,0.4)"/>
+          <rect x="90" y="179" width="55" height="2" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <rect x="90" y="184" width="38" height="2" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <rect x="90" y="189" width="50" height="2" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <!-- person 1 -->
+          <circle cx="120" cy="120" r="24" fill="rgba(232,160,69,0.35)"/>
+          <circle cx="120" cy="112" r="11" fill="rgba(255,255,255,0.8)"/>
+          <path d="M96 148 Q100 132 120 132 Q140 132 144 148" fill="rgba(255,255,255,0.5)"/>
+          <!-- floating icons -->
+          <circle cx="60" cy="80" r="16" fill="rgba(255,255,255,0.08)"/>
+          <text x="60" y="85" text-anchor="middle" font-size="14">📚</text>
+          <circle cx="180" cy="90" r="16" fill="rgba(255,255,255,0.08)"/>
+          <text x="180" y="95" text-anchor="middle" font-size="14">🔗</text>
+          <circle cx="50" cy="150" r="14" fill="rgba(255,255,255,0.06)"/>
+          <text x="50" y="155" text-anchor="middle" font-size="12">✓</text>
+          <circle cx="190" cy="150" r="14" fill="rgba(255,255,255,0.06)"/>
+          <text x="190" y="155" text-anchor="middle" font-size="12">💡</text>
+          <!-- sparkle -->
+          <text x="145" y="50" font-size="16" opacity="0.6">✦</text>
+          <text x="80" y="40" font-size="10" opacity="0.4">✦</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Journey roadmap -->
+    <h2 style="font-family:var(--serif);font-size:1.5rem;font-weight:400;margin-bottom:.4rem">Today's journey</h2>
+    <p style="color:var(--mid);font-size:.9rem;margin-bottom:1.75rem">We'll move through Monroe's Motivated Sequence — a proven persuasive framework — as our workshop structure.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+      <div class="overview-card" onclick="goPage('whos-here')" style="cursor:pointer">
+        <div class="ov-icon" style="background:#EFF6FF"><span style="font-size:1.3rem">👋</span></div>
+        <div class="ov-title">1 · Attention</div>
+        <div class="ov-desc">Who's in the room? Icebreaker with Google Docs</div>
+        <div class="tag mt2" style="background:#EFF6FF;color:#1D4ED8">Who's Here?</div>
+      </div>
+      <div class="overview-card" onclick="goPage('challenge')" style="cursor:pointer">
+        <div class="ov-icon" style="background:#FEE2E2"><span style="font-size:1.3rem">🔍</span></div>
+        <div class="ov-title">2 · Need</div>
+        <div class="ov-desc">The real challenge our learners face</div>
+        <div class="tag mt2" style="background:#FEE2E2;color:#991B1B">The Challenge</div>
+      </div>
+      <div class="overview-card" onclick="goPage('survey1')" style="cursor:pointer">
+        <div class="ov-icon" style="background:#DCFCE7"><span style="font-size:1.3rem">📋</span></div>
+        <div class="ov-title">2 → 3 Bridge</div>
+        <div class="ov-desc">Survey: your current online practice</div>
+        <div class="tag mt2" style="background:#DCFCE7;color:#166534">Your Practice</div>
+      </div>
+      <div class="overview-card" onclick="goPage('solution')" style="cursor:pointer">
+        <div class="ov-icon" style="background:var(--teal-light)"><span style="font-size:1.3rem">💡</span></div>
+        <div class="ov-title">3 · Satisfaction</div>
+        <div class="ov-desc">Google Sites as a centralized hub</div>
+        <div class="tag mt2" style="background:var(--teal-light);color:var(--teal-dark)">The Solution</div>
+      </div>
+      <div class="overview-card" onclick="goPage('demo')" style="cursor:pointer">
+        <div class="ov-icon" style="background:var(--teal-light)"><span style="font-size:1.3rem">🖥️</span></div>
+        <div class="ov-title">3 · Demo</div>
+        <div class="ov-desc">Walk through a real class website live</div>
+        <div class="tag mt2" style="background:var(--teal-light);color:var(--teal-dark)">Live Demo</div>
+      </div>
+      <div class="overview-card" onclick="goPage('results')" style="cursor:pointer">
+        <div class="ov-icon" style="background:#DCFCE7"><span style="font-size:1.3rem">📈</span></div>
+        <div class="ov-title">4 · Visualization</div>
+        <div class="ov-desc">80% stat, quotes, the transformation</div>
+        <div class="tag mt2" style="background:#DCFCE7;color:#166534">What Changed</div>
+      </div>
+      <div class="overview-card" onclick="goPage('action')" style="cursor:pointer">
+        <div class="ov-icon" style="background:var(--violet-light)"><span style="font-size:1.3rem">🚀</span></div>
+        <div class="ov-title">5 · Action</div>
+        <div class="ov-desc">What you can do this week</div>
+        <div class="tag mt2" style="background:var(--violet-light);color:#6B21A8">Take It Back</div>
+      </div>
+      <div class="overview-card" onclick="goPage('survey2')" style="cursor:pointer">
+        <div class="ov-icon" style="background:var(--orange-light)"><span style="font-size:1.3rem">⭐</span></div>
+        <div class="ov-title">5 · Close</div>
+        <div class="ov-desc">Live take-away survey + display</div>
+        <div class="tag mt2" style="background:var(--orange-light);color:#9A3412">Take-Aways</div>
+      </div>
+    </div>
+
+    <div class="monroe-strip mt4">
+      <h3>Monroe's Motivated Sequence — our framework today</h3>
+      <div class="ms-steps">
+        <div class="ms-step"><button class="ms-label s1" onclick="goPage('whos-here')">1 · Attention</button><span class="ms-arrow">›</span></div>
+        <div class="ms-step"><button class="ms-label s2" onclick="goPage('challenge')">2 · Need</button><span class="ms-arrow">›</span></div>
+        <div class="ms-step"><button class="ms-label s3" onclick="goPage('solution')">3 · Satisfaction</button><span class="ms-arrow">›</span></div>
+        <div class="ms-step"><button class="ms-label s4" onclick="goPage('results')">4 · Visualization</button><span class="ms-arrow">›</span></div>
+        <div class="ms-step"><button class="ms-label s5" onclick="goPage('action')">5 · Action</button></div>
+      </div>
+    </div>
+
+    <div class="mt4" style="text-align:center">
+      <button class="btn btn-amber" onclick="goPage('whos-here')">Start the workshop →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 2: WHO'S HERE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-whos-here" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:#EFF6FF;color:#1E3A8A"><span style="width:8px;height:8px;border-radius:50%;background:#4285F4;display:inline-block"></span> Step 1 · Attention — Icebreaker</div>
+      <h2 class="pg-title">Who's in the room<br>with us today?</h2>
+      <p class="pg-sub">Before we start, let's meet each other. Open the shared Google Doc below, add your row to the table, and watch the room come alive — live, right on screen. This is the same "one link, one place" idea we'll explore all session.</p>
+    </div>
+
+    <!-- Google Docs embed mockup -->
+    <div class="doc-frame">
+      <div class="doc-topbar">
+        <svg width="20" height="20" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#4285F4"/><rect x="12" y="9" width="24" height="30" rx="2" fill="white"/><rect x="15" y="15" width="18" height="2.5" rx="1" fill="#4285F4"/><rect x="15" y="21" width="18" height="2" rx="1" fill="#4285F4"/><rect x="15" y="26" width="12" height="2" rx="1" fill="#4285F4"/></svg>
+        <span class="name">📄 BRITFRIT 2025 — Participant Introduction Sheet</span>
+        <button class="open-btn" onclick="alert('Replace with your actual Google Doc link')">Open full screen ↗</button>
+      </div>
+      <div class="doc-body">
+        <div class="doc-title">BRITFRIT 2025 · Who's Here Today?</div>
+        <div class="doc-subtitle">Add your row below — Name, Role, Organisation, and one word that describes your biggest classroom challenge right now.</div>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Your Name</th>
+              <th>Role / Title</th>
+              <th>Organisation / Program</th>
+              <th>Town / City</th>
+              <th>One word: your biggest challenge?</th>
+              <th>What do you hope to take away?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td class="facilitator">Senthilkumar Muthiya</td><td>Educator / Facilitator</td><td>Providence Public Library</td><td>Providence, RI</td><td>Navigation</td><td>Inspire fellow educators</td></tr>
+            <tr><td>2</td><td class="placeholder">Click here to add your name…</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>3</td><td class="placeholder">Your row here…</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>4</td><td class="placeholder">Your row here…</td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QR code strip -->
+    <div class="qr-strip mt3">
+      <div class="qr-placeholder">QR<br>Code<br>Here</div>
+      <div class="qr-info">
+        <h4>Scan or open the short link to edit the Doc</h4>
+        <p>Replace this QR placeholder with your actual Google Doc QR code before the session. Share the link in the chat or display on screen. Everyone can edit at the same time — and you'll see the names appear live as people type. That's the magic of one shared link.</p>
+      </div>
+    </div>
+
+    <!-- Suggested questions -->
+    <div class="suggest-box mt4">
+      <h3>Suggested columns & discussion questions for the Google Doc</h3>
+      <div class="suggest-list">
+        <div class="suggest-item">
+          <div class="sq-num">1</div>
+          <div class="sq-text">
+            <strong>Name · Role · Organisation</strong>
+            <div class="sq-purpose">Basic introduction — helps everyone see who's in the room and the diversity of roles represented.</div>
+          </div>
+        </div>
+        <div class="suggest-item">
+          <div class="sq-num">2</div>
+          <div class="sq-text">
+            <strong>In ONE word — what is your biggest classroom challenge right now?</strong>
+            <div class="sq-purpose">Creates instant shared vocabulary. Look for patterns (e.g., "navigation," "engagement," "time") to anchor your session.</div>
+          </div>
+        </div>
+        <div class="suggest-item">
+          <div class="sq-num">3</div>
+          <div class="sq-text">
+            <strong>What tool do you currently use most to share resources with students?</strong>
+            <div class="sq-purpose">Surfaces the landscape of what's already in use — email, LMS, Remind, Drive — and helps you tailor examples to the group.</div>
+          </div>
+        </div>
+        <div class="suggest-item">
+          <div class="sq-num">4</div>
+          <div class="sq-text">
+            <strong>What do you hope to take away from today's workshop?</strong>
+            <div class="sq-purpose">Sets participant intentions publicly — refer back to these at the end during the take-away survey.</div>
+          </div>
+        </div>
+        <div class="suggest-item">
+          <div class="sq-num">5</div>
+          <div class="sq-text">
+            <strong>How comfortable are you with Google tools? (1 = never used, 5 = use daily)</strong>
+            <div class="sq-purpose">Quick comfort check — helps you pitch your demo at the right level and identify who might need extra support.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Facilitator note -->
+    <div class="card mt3" style="border-left:4px solid var(--amber);">
+      <h4 style="font-size:.88rem;font-weight:600;color:var(--amber-dark);margin-bottom:.5rem">🎤 Facilitator tip</h4>
+      <p style="font-size:.85rem;color:var(--mid);line-height:1.6">After 3–4 minutes, display the Doc on the projector and read out some of the "one word" answers. Say: <em>"Look — we've already created a shared document with everyone's name in it, visible to all of us. That's exactly what we're going to do for our students today."</em> Then transition to The Challenge.</p>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('challenge')">Next: The Challenge →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('home')">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 3: THE CHALLENGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-challenge" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:#FEE2E2;color:#991B1B"><span style="width:8px;height:8px;border-radius:50%;background:#C94040;display:inline-block"></span> Step 2 · Need — The Problem</div>
+      <h2 class="pg-title">Here's what was<br>happening in my class</h2>
+      <p class="pg-sub">Sound familiar? My course was running — students were enrolled, materials were ready — but something wasn't working. The problem wasn't content. It was navigation.</p>
+    </div>
+
+    <div class="challenge-hero">
+      <h2>"I thought once I shared the materials,<br>students could always find them."</h2>
+      <p>I was emailing attachments, sending Zoom links separately, sharing resources across platforms, sending reminder messages, and responding individually to the same questions every week. I thought I had everything covered. The challenge wasn't content — it was helping students <strong>navigate the learning experience.</strong></p>
+    </div>
+
+    <h3 style="font-size:1rem;font-weight:600;margin-bottom:.85rem">How my course was set up originally</h3>
+    <div class="setup-grid">
+      <div class="setup-card"><div class="sc-icon">📧</div><div class="sc-text">Emailing materials as attachments for each class</div></div>
+      <div class="setup-card"><div class="sc-icon">🔗</div><div class="sc-text">Sending Zoom / meeting links separately every session</div></div>
+      <div class="setup-card"><div class="sc-icon">📁</div><div class="sc-text">Resources scattered across multiple platforms</div></div>
+      <div class="setup-card"><div class="sc-icon">🔔</div><div class="sc-text">Reminder messages for every assignment and deadline</div></div>
+      <div class="setup-card"><div class="sc-icon">💬</div><div class="sc-text">Answering the same questions over and over individually</div></div>
+      <div class="setup-card"><div class="sc-icon">🤞</div><div class="sc-text">Hoping students would find everything they needed</div></div>
+    </div>
+
+    <div class="grid2 mt4">
+      <div>
+        <p style="font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:.75rem">Questions I kept hearing every week…</p>
+        <div class="q-cards">
+          <div class="q-card"><span class="q-card-icon">🙋</span>"Where can I find today's materials?"</div>
+          <div class="q-card"><span class="q-card-icon">🙋</span>"Can you resend that Zoom link?"</div>
+          <div class="q-card"><span class="q-card-icon">🙋</span>"Which assignment are we doing this week?"</div>
+          <div class="q-card"><span class="q-card-icon">🙋</span>"Where is the recording from last class?"</div>
+          <div class="q-card"><span class="q-card-icon">🙋</span>"What are we supposed to do next?"</div>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:.75rem">What my adult learners were also dealing with…</p>
+        <div class="learner-cards">
+          <div class="learner-card"><div class="lc-dot" style="background:#4285F4"></div>Juggling full-time work schedules around class</div>
+          <div class="learner-card"><div class="lc-dot" style="background:#2D9C60"></div>Balancing family responsibilities and caregiving</div>
+          <div class="learner-card"><div class="lc-dot" style="background:#E8A045"></div>Building technology confidence for the first time</div>
+          <div class="learner-card"><div class="lc-dot" style="background:#E0622A"></div>Returning to education after many years away</div>
+          <div class="learner-card"><div class="lc-dot" style="background:#6B35C4"></div>Limited time to hunt through emails for course files</div>
+        </div>
+
+        <!-- SVG: stressed learner at computer -->
+        <div class="illus mt3" style="justify-content:flex-start">
+          <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:180px">
+            <rect x="30" y="90" width="140" height="8" rx="4" fill="#E0D8CF"/>
+            <rect x="55" y="50" width="90" height="60" rx="6" fill="#F0E8DF"/>
+            <rect x="55" y="95" width="90" height="5" rx="2" fill="#E0D8CF"/>
+            <rect x="60" y="55" width="80" height="46" rx="4" fill="#C94040" opacity=".12"/>
+            <rect x="65" y="62" width="50" height="3" rx="1" fill="#C94040" opacity=".4"/>
+            <rect x="65" y="69" width="60" height="2" rx="1" fill="#C94040" opacity=".25"/>
+            <rect x="65" y="74" width="42" height="2" rx="1" fill="#C94040" opacity=".25"/>
+            <rect x="65" y="79" width="55" height="2" rx="1" fill="#C94040" opacity=".25"/>
+            <!-- question marks -->
+            <text x="140" y="45" font-size="18" fill="#C94040" opacity=".5">?</text>
+            <text x="30" y="55" font-size="14" fill="#C94040" opacity=".4">?</text>
+            <text x="155" y="75" font-size="12" fill="#C94040" opacity=".35">?</text>
+            <!-- person -->
+            <circle cx="100" cy="30" r="14" fill="#F0E8DF" stroke="#C94040" stroke-width="1.5" opacity=".6"/>
+            <path d="M78 50 Q82 40 100 40 Q118 40 122 50" fill="#F0E8DF" opacity=".4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="impact-banner mt4">
+      Students were spending their mental energy FINDING things — not LEARNING things.
+    </div>
+    <div class="insight-teal mt2">
+      The challenge wasn't content. It was helping students navigate the learning experience.
+    </div>
+
+    <div class="pull-quote mt4">
+      <p>"I realized that simply providing information did not necessarily mean students could easily access it. Organization became more than logistics — it became a support strategy."</p>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('survey1')">Next: Your Practice →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('whos-here')">← Who's Here?</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 4: YOUR PRACTICE (Survey 1)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-survey1" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:#DCFCE7;color:#14532D"><span style="width:8px;height:8px;border-radius:50%;background:#2D9C60;display:inline-block"></span> Step 2 → 3 · Google Forms Survey 1</div>
+      <h2 class="pg-title">How does this land<br>for you?</h2>
+      <p class="pg-sub">Before we move to the solution, let's get a real picture of where our group is at. Fill in the survey below — it takes about 3 minutes. We'll display the live results together and use them to shape our conversation.</p>
+    </div>
+
+    <div class="form-wrap">
+      <div class="form-bar">
+        <svg width="20" height="20" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#34A853"/><rect x="12" y="9" width="24" height="30" rx="2" fill="white"/><rect x="15" y="15" width="18" height="2.5" rx="1" fill="#34A853"/><rect x="15" y="22" width="8" height="2" rx="1" fill="#34A853"/><rect x="26" y="22" width="7" height="2" rx="1" fill="#34A853"/><rect x="15" y="28" width="18" height="2" rx="1" fill="#34A853"/></svg>
+        <span class="fname">📋 Google Forms — Your Online Teaching Practice</span>
+        <button class="flink" onclick="alert('Replace with your actual Google Form link')">Open in new tab ↗</button>
+      </div>
+      <div class="form-body">
+        <div class="form-title">Your Online Teaching Practice</div>
+        <div class="form-desc">Your responses are anonymous and help shape our workshop conversation. Takes about 3 minutes.</div>
+
+        <div class="fq">
+          <label><div class="fq-num">1</div>How often do students ask you where to find materials?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="q1"> Every single class — it's constant</label>
+            <label class="radio-opt"><input type="radio" name="q1"> A few times a week</label>
+            <label class="radio-opt"><input type="radio" name="q1"> Occasionally — once or twice a month</label>
+            <label class="radio-opt"><input type="radio" name="q1"> Rarely — students generally find things</label>
+            <label class="radio-opt"><input type="radio" name="q1"> Never — I already have a centralized place</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">2</div>How many different platforms do you currently use to share course materials?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="q2"> Just one central place</label>
+            <label class="radio-opt"><input type="radio" name="q2"> 2 platforms (e.g., email + Drive)</label>
+            <label class="radio-opt"><input type="radio" name="q2"> 3 platforms (e.g., email + LMS + Remind)</label>
+            <label class="radio-opt"><input type="radio" name="q2"> 4 or more — it's scattered across lots of places</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">3</div>Have you used Google Workspace tools (Sites, Forms, Docs, Drive) in your teaching?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="q3"> Yes — I use Google tools regularly</label>
+            <label class="radio-opt"><input type="radio" name="q3"> A little — I've dabbled but not consistently</label>
+            <label class="radio-opt"><input type="radio" name="q3"> Not yet — today is my first real look</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">4</div>How would you describe your learners' ability to find course materials independently?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="q4"> Very strong — they always find what they need</label>
+            <label class="radio-opt"><input type="radio" name="q4"> Decent — most manage with a little help</label>
+            <label class="radio-opt"><input type="radio" name="q4"> Struggling — they often need reminders or resending</label>
+            <label class="radio-opt"><input type="radio" name="q4"> Significant challenge — navigation is a real barrier</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">5</div>What type of learners do you primarily work with? (Select all that apply)</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="checkbox"> Adult learners / workforce development</label>
+            <label class="radio-opt"><input type="checkbox"> K-12 students</label>
+            <label class="radio-opt"><input type="checkbox"> Community education / library programs</label>
+            <label class="radio-opt"><input type="checkbox"> College / higher education</label>
+            <label class="radio-opt"><input type="checkbox"> English language learners</label>
+            <label class="radio-opt"><input type="checkbox"> Other</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">6</div>What is your biggest digital organisation challenge right now?</label>
+          <textarea class="text-input" style="margin-left:34px;width:calc(100% - 34px)" placeholder="Describe in your own words — e.g., 'Students miss assignments because they can't find the link'…" rows="3"></textarea>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num">7</div>What would make the biggest difference for your students this semester?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="q7"> One place where everything lives</label>
+            <label class="radio-opt"><input type="radio" name="q7"> Better communication about deadlines</label>
+            <label class="radio-opt"><input type="radio" name="q7"> Easier access to recordings and past materials</label>
+            <label class="radio-opt"><input type="radio" name="q7"> A way for students to contact me easily</label>
+            <label class="radio-opt"><input type="radio" name="q7"> All of the above</label>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <div class="live-badge"><div class="live-dot"></div>Results display live</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-green" onclick="alert('Replace with your Forms response summary link')">View live results ↗</button>
+            <button class="btn btn-green" onclick="alert('In the real Form, this submits the response')">Submit response →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why we ask this -->
+    <div class="why-ask mt3">
+      <h3>Why each question matters</h3>
+      <div class="why-item"><div class="why-q">Q1 — Finding materials</div><div class="why-r">Validates the core challenge and connects it to the participant's real experience.</div></div>
+      <div class="why-item"><div class="why-q">Q2 — Platforms used</div><div class="why-r">Surfaces how scattered the current reality is — sets up the "one hub" solution.</div></div>
+      <div class="why-item"><div class="why-q">Q3 — Google tools experience</div><div class="why-r">Helps you calibrate how much foundation to lay before the demo.</div></div>
+      <div class="why-item"><div class="why-q">Q4 — Student independence</div><div class="why-r">Builds empathy for the learner experience and frames the need.</div></div>
+      <div class="why-item"><div class="why-q">Q5 — Learner types</div><div class="why-r">Helps everyone connect the solution to their specific context.</div></div>
+      <div class="why-item"><div class="why-q">Q6 — Open challenge</div><div class="why-r">Rich qualitative data — read out answers live to spark discussion.</div></div>
+      <div class="why-item"><div class="why-q">Q7 — Biggest difference</div><div class="why-r">Foreshadows exactly what Google Sites solves — perfect pivot to The Solution.</div></div>
+    </div>
+
+    <div class="card mt3" style="border-left:4px solid var(--green);">
+      <h4 style="font-size:.88rem;font-weight:600;color:var(--green);margin-bottom:.5rem">🎤 Facilitator tip — using live results</h4>
+      <p style="font-size:.85rem;color:var(--mid);line-height:1.6">Open the Google Forms response summary on the projector. Point to the bar charts and say: <em>"Look at this. Most of you are using 2 or more platforms. Most of you get these navigation questions regularly. This is what we're going to solve today."</em> Then click straight to The Solution.</p>
+    </div>
+
+    <div class="qr-strip mt3">
+      <div class="qr-placeholder">QR<br>Code<br>Here</div>
+      <div class="qr-info">
+        <h4>Mobile users — scan to open the form</h4>
+        <p>Replace this placeholder with your actual Google Form QR code. Display it large on the projector so participants on phones can scan and respond from their seats.</p>
+      </div>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('solution')">Next: The Solution →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('challenge')">← The Challenge</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 5: THE SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-solution" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:var(--teal-light);color:var(--teal-dark)"><span style="width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block"></span> Step 3 · Satisfaction — The Solution</div>
+      <h2 class="pg-title">What shifted my<br>thinking</h2>
+      <p class="pg-sub">A professional development program challenged me to stop thinking about how I deliver content — and start thinking about how students <em>experience</em> the course. That one shift changed everything.</p>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-box" style="background:#FEF2F2;border:1px solid #FECACA">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:8px">Before</div>
+        <p style="font-family:var(--serif);font-style:italic;font-size:1.1rem;color:var(--red);line-height:1.45">"How do I<br>deliver content?"</p>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#F0FDF4;border:1px solid #86EFAC">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:8px">After</div>
+        <p style="font-family:var(--serif);font-style:italic;font-size:1.1rem;color:var(--green);line-height:1.45">"How do students<br>experience this?"</p>
+      </div>
+    </div>
+
+    <div class="program-banner mt4">
+      <div class="pb-icon">📚</div>
+      <div class="pb-content">
+        <h3>Designing Online Learning Program</h3>
+        <p>By Joey Lehrman · Providence Public Library Professional Pathways Team<br>
+        This program exposed me to ideas that focused not only on teaching content but on designing the entire learning experience. It pushed me to think about organisation, consistency, student-centred design, reducing barriers, and accessibility.</p>
+        <div class="pb-key">
+          <span class="pb-tag">Organisation</span>
+          <span class="pb-tag">Consistency</span>
+          <span class="pb-tag">Student-centred design</span>
+          <span class="pb-tag">Reducing barriers</span>
+          <span class="pb-tag">Accessibility</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" style="background:var(--teal)"></div>
+    <h3 style="font-size:1.15rem;font-weight:600;margin-bottom:.3rem">Google Sites as a centralized hub</h3>
+    <p style="font-size:.9rem;color:var(--mid);margin-bottom:0;max-width:580px">The idea was simple: create one place where students could find everything. One link. One site. No hunting, no resending, no "where is it?" questions.</p>
+
+    <div class="feat-grid">
+      <div class="feat-tile"><div class="feat-chip" style="background:#4285F4">WK</div><span class="feat-label">Weekly Modules</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:var(--teal)">AN</div><span class="feat-label">Announcements</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:var(--red)">REC</div><span class="feat-label">Class Recordings</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:#E76F51">AS</div><span class="feat-label">Assignments</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:var(--green)">LR</div><span class="feat-label">Learning Resources</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:#6B7280">CT</div><span class="feat-label">Contact Info</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:#E8A045">LK</div><span class="feat-label">Helpful Links</span></div>
+      <div class="feat-tile"><div class="feat-chip" style="background:var(--violet)">SCH</div><span class="feat-label">Class Schedule</span></div>
+    </div>
+
+    <div class="principle-bar mt3">
+      Design goal: Minimal clicks · Clear organisation · Familiar Google tools · Zero coding required · One link for everything
+    </div>
+
+    <!-- Google Workspace tools overview -->
+    <h3 style="font-size:1rem;font-weight:600;margin:2rem 0 .85rem">Google Workspace tools we'll use today</h3>
+    <div class="tools-showcase">
+      <div class="tool-card">
+        <div class="tool-logo" style="background:#E8F0FE">
+          <svg viewBox="0 0 40 40" width="28"><rect width="40" height="40" rx="6" fill="#4285F4"/><rect x="8" y="7" width="24" height="26" rx="2" fill="white"/><rect x="11" y="13" width="18" height="2" rx="1" fill="#4285F4"/><rect x="11" y="18" width="18" height="2" rx="1" fill="#4285F4"/><rect x="11" y="23" width="12" height="2" rx="1" fill="#4285F4"/></svg>
+        </div>
+        <div class="tool-name">Google Docs</div>
+        <div class="tool-role">Icebreaker intro sheet — shared live editing</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-logo" style="background:#E6F4EA">
+          <svg viewBox="0 0 40 40" width="28"><rect width="40" height="40" rx="6" fill="#34A853"/><rect x="8" y="7" width="24" height="26" rx="2" fill="white"/><rect x="11" y="13" width="18" height="2" rx="1" fill="#34A853"/><rect x="11" y="18" width="8" height="2" rx="1" fill="#34A853"/><rect x="22" y="18" width="7" height="2" rx="1" fill="#34A853"/><rect x="11" y="23" width="18" height="2" rx="1" fill="#34A853"/></svg>
+        </div>
+        <div class="tool-name">Google Forms</div>
+        <div class="tool-role">Two surveys with live response display</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-logo" style="background:var(--teal-light)">
+          <svg viewBox="0 0 40 40" width="28"><rect width="40" height="40" rx="6" fill="#01586A"/><circle cx="20" cy="20" r="11" stroke="white" stroke-width="1.5" fill="none"/><path d="M9 20H31M20 9C17 13 15 16 15 20C15 24 17 27 20 31M20 9C23 13 25 16 25 20C25 24 23 27 20 31" stroke="white" stroke-width="1.2" fill="none"/></svg>
+        </div>
+        <div class="tool-name">Google Sites</div>
+        <div class="tool-role">The centralized hub — what we're building toward</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-logo" style="background:#FEF9C3">
+          <svg viewBox="0 0 40 40" width="28"><rect width="40" height="40" rx="6" fill="#FBBC05"/><path d="M12 28V16L20 8L28 16V28" stroke="white" stroke-width="2" fill="none"/><rect x="17" y="21" width="6" height="7" rx="1" fill="white"/></svg>
+        </div>
+        <div class="tool-name">Google Drive</div>
+        <div class="tool-role">Organised file storage linked from the hub</div>
+      </div>
+    </div>
+
+    <div class="pull-quote mt4">
+      <p>"The Designing Online Learning program challenged me to think beyond teaching tools and focus more on learning experiences. The goal was not to build a website. The goal was to reduce confusion."</p>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('demo')">Next: Live Demo →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('survey1')">← Your Practice</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 6: LIVE DEMO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-demo" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:var(--teal-light);color:var(--teal-dark)"><span style="width:8px;height:8px;border-radius:50%;background:var(--teal-mid);display:inline-block"></span> Step 3 · Satisfaction — Live Walk-Through</div>
+      <h2 class="pg-title">Let me show you the<br>website I built</h2>
+      <p class="pg-sub">This is my actual class site — the one my students use every week. Take a look around. I'll walk you through it section by section. Then you'll try it yourself.</p>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="browser-dots">
+          <span style="background:#EA4335"></span>
+          <span style="background:#FBBC05"></span>
+          <span style="background:#34A853"></span>
+        </div>
+        <div class="url-bar">sites.google.com/view/your-class-site-here</div>
+        <button class="btn btn-teal" style="font-size:.75rem;padding:4px 14px;border-radius:20px" onclick="alert('Replace this with your actual Google Sites URL')">Open ↗</button>
+      </div>
+      <div class="browser-inner">
+        <!-- SVG: website mockup -->
+        <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px">
+          <!-- nav bar -->
+          <rect width="480" height="36" fill="#013D4B"/>
+          <rect x="12" y="13" width="60" height="10" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <rect x="100" y="14" width="40" height="8" rx="3" fill="rgba(255,255,255,0.2)"/>
+          <rect x="148" y="14" width="55" height="8" rx="3" fill="rgba(255,255,255,0.2)"/>
+          <rect x="211" y="14" width="50" height="8" rx="3" fill="rgba(255,255,255,0.2)"/>
+          <rect x="269" y="14" width="42" height="8" rx="3" fill="rgba(255,255,255,0.2)"/>
+          <!-- hero area -->
+          <rect x="0" y="36" width="480" height="80" fill="#028090" opacity=".35"/>
+          <rect x="16" y="50" width="180" height="16" rx="4" fill="rgba(255,255,255,0.7)"/>
+          <rect x="16" y="72" width="240" height="10" rx="3" fill="rgba(255,255,255,0.4)"/>
+          <rect x="16" y="88" width="200" height="10" rx="3" fill="rgba(255,255,255,0.3)"/>
+          <!-- cards row -->
+          <rect x="8" y="128" width="100" height="64" rx="6" fill="white" stroke="#E0D8CF" stroke-width="1"/>
+          <rect x="16" y="136" width="32" height="32" rx="6" fill="#E0F4F7"/>
+          <rect x="16" y="172" width="80" height="8" rx="2" fill="#E0D8CF"/>
+          <rect x="116" y="128" width="100" height="64" rx="6" fill="white" stroke="#E0D8CF" stroke-width="1"/>
+          <rect x="124" y="136" width="32" height="32" rx="6" fill="#DCFCE7"/>
+          <rect x="124" y="172" width="80" height="8" rx="2" fill="#E0D8CF"/>
+          <rect x="224" y="128" width="100" height="64" rx="6" fill="white" stroke="#E0D8CF" stroke-width="1"/>
+          <rect x="232" y="136" width="32" height="32" rx="6" fill="#FEE2E2"/>
+          <rect x="232" y="172" width="80" height="8" rx="2" fill="#E0D8CF"/>
+          <rect x="332" y="128" width="100" height="64" rx="6" fill="white" stroke="#E0D8CF" stroke-width="1"/>
+          <rect x="340" y="136" width="32" height="32" rx="6" fill="#FDF0DC"/>
+          <rect x="340" y="172" width="80" height="8" rx="2" fill="#E0D8CF"/>
+          <!-- labels in nav icons -->
+          <text x="56" y="20" font-size="7" fill="#013D4B" font-family="sans-serif" font-weight="600" opacity=".9">BRITFRIT</text>
+        </svg>
+        <p>Replace this frame with an embedded version of your actual Google Site using the <strong>Embed</strong> block in Google Sites (Insert → Embed). Or use the button above to open it in a new tab for the live walk-through.</p>
+        <button class="btn btn-teal" onclick="alert('Add your Google Sites URL here')">Open my class website →</button>
+      </div>
+    </div>
+
+    <!-- Walk-through steps -->
+    <h3 style="font-size:1rem;font-weight:600;margin:2rem 0 .75rem">Walk-through guide — what to show and discuss</h3>
+    <div class="walkthrough-steps">
+      <div class="wt-step">
+        <div class="wt-num">1</div>
+        <div class="wt-content">
+          <h4>The homepage & navigation</h4>
+          <p>Show the clean navigation bar at the top. Point out that students only need this ONE link to reach everything. Ask: <em>"What's the first thing you notice?"</em></p>
+        </div>
+      </div>
+      <div class="wt-step">
+        <div class="wt-num">2</div>
+        <div class="wt-content">
+          <h4>Weekly modules</h4>
+          <p>Click into a weekly module. Show how materials, assignments, and recordings for each week live in one organized place. No digging through emails.</p>
+        </div>
+      </div>
+      <div class="wt-step">
+        <div class="wt-num">3</div>
+        <div class="wt-content">
+          <h4>Resources & recordings</h4>
+          <p>Navigate to the resources section. Show how class recordings are linked directly — students can catch up anytime, on any device, without emailing you for the link.</p>
+        </div>
+      </div>
+      <div class="wt-step">
+        <div class="wt-num">4</div>
+        <div class="wt-content">
+          <h4>Contact & support</h4>
+          <p>Show the contact section. Students know exactly how to reach you and when. Reduces the "how do I contact the teacher?" confusion.</p>
+        </div>
+      </div>
+      <div class="wt-step">
+        <div class="wt-num">5</div>
+        <div class="wt-content">
+          <h4>The mobile experience</h4>
+          <p>Open the site on your phone (or show a screenshot). Google Sites is fully responsive — learners using phones or tablets get the same clean experience.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discussion prompts -->
+    <h3 style="font-size:1rem;font-weight:600;margin:2rem 0 .75rem">Discussion prompts — ask the group</h3>
+    <div class="dp-grid">
+      <div class="dp-card"><strong>Notice</strong><p>What's the first thing that stands out to you when you see this site?</p></div>
+      <div class="dp-card"><strong>Connect</strong><p>Which of your current students would benefit most from having something like this?</p></div>
+      <div class="dp-card"><strong>Imagine</strong><p>If your learners had one link that led to everything — what would you put on page one?</p></div>
+      <div class="dp-card"><strong>Challenge</strong><p>What's one thing in your current setup that you'd love to stop doing? Could a hub solve it?</p></div>
+    </div>
+
+    <!-- Hands-on activity -->
+    <div class="hands-on mt4">
+      <h3>🛠️ Hands-on: Try it yourself right now</h3>
+      <div class="hands-on-steps">
+        <div class="ho-step"><strong>Step 1 — Open Sites</strong>Go to sites.google.com on your device. Sign in with your Google account.</div>
+        <div class="ho-step"><strong>Step 2 — Create a site</strong>Click "+ New site" (top left). Choose "Blank" template to start fresh.</div>
+        <div class="ho-step"><strong>Step 3 — Name your site</strong>At the top, click "Untitled Site" and give it a working title — e.g., "My Class Hub".</div>
+        <div class="ho-step"><strong>Step 4 — Add your first page</strong>On the right panel, click "Pages" → "Add page" → name it "Home" or "Weekly Materials".</div>
+        <div class="ho-step"><strong>Step 5 — Add a text block</strong>Click anywhere on the page → Insert → Text box. Write a welcome message for your students.</div>
+        <div class="ho-step"><strong>Step 6 — Share with a partner</strong>Click the share icon (top right) → copy the link. Share it with the person next to you. They can open your site right now.</div>
+      </div>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('results')">Next: What Changed →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('solution')">← The Solution</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 7: WHAT CHANGED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-results" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:#DCFCE7;color:#14532D"><span style="width:8px;height:8px;border-radius:50%;background:#2D9C60;display:inline-block"></span> Step 4 · Visualization — The Transformation</div>
+      <h2 class="pg-title">Imagine your classroom<br>after the change</h2>
+      <p class="pg-sub">This is what actually happened when the hub went live. The results were visible within the first few weeks — and the students said it better than I ever could.</p>
+    </div>
+
+    <div class="results-layout">
+      <div class="stat-ring">
+        <span class="stat-num">80%</span>
+        <span class="stat-sub">of students said the website contributed to their course success</span>
+      </div>
+      <div>
+        <div class="shift-card">
+          <div class="shift-label">Questions shifted from</div>
+          <div class="shift-row">
+            <span class="shift-from">"Where do I find the materials?"</span>
+            <span class="shift-arr">→</span>
+            <span class="shift-to">"Can you help me understand this concept?"</span>
+          </div>
+        </div>
+        <!-- SVG: happy student -->
+        <svg viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:280px;margin-top:1rem">
+          <circle cx="60" cy="50" r="28" fill="#DCFCE7" stroke="#2D9C60" stroke-width="1.5" opacity=".7"/>
+          <circle cx="60" cy="42" r="12" fill="rgba(45,156,96,0.4)"/>
+          <path d="M40 70 Q44 58 60 58 Q76 58 80 70" fill="rgba(45,156,96,0.25)"/>
+          <path d="M50 46 Q60 55 70 46" stroke="#2D9C60" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <text x="100" y="32" font-size="12" fill="#2D9C60" opacity=".8">"Can you help me</text>
+          <text x="100" y="48" font-size="12" fill="#2D9C60" opacity=".8">understand this?"</text>
+          <circle cx="95" cy="35" r="12" fill="rgba(45,156,96,0.08)" stroke="#86EFAC" stroke-width="1"/>
+          <text x="91" y="40" font-size="10">💬</text>
+          <text x="195" y="70" font-size="20" opacity=".4">✓</text>
+          <text x="240" y="45" font-size="16" opacity=".35">⬆</text>
+        </svg>
+      </div>
+    </div>
+
+    <h3 style="font-size:1rem;font-weight:600;margin:2rem 0 .75rem">What students said</h3>
+    <div class="quotes-grid">
+      <div class="quote-tile"><p>The website is easier to navigate. I always know where to go before class.</p></div>
+      <div class="quote-tile"><p>Everything felt approachable and easy to follow. I never felt lost.</p></div>
+      <div class="quote-tile"><p>Very user-friendly! I could find the recording and go back over anything I missed.</p></div>
+      <div class="quote-tile"><p>I found it really helpful. Having one link for everything made such a difference.</p></div>
+    </div>
+
+    <div class="transformation mt4">
+      <div class="transform-item"><h4>Before the hub</h4><p>Students spending energy on navigation, not learning</p></div>
+      <div class="transform-item"><h4>After the hub</h4><p>Students asking deeper questions about the content itself</p></div>
+      <div class="transform-item"><h4>Before</h4><p>Repeated emails, resent links, individual follow-ups</p></div>
+      <div class="transform-item"><h4>After</h4><p>One link, visible to all, updated in minutes</p></div>
+    </div>
+
+    <div class="support-banner mt3">
+      Organisation isn't just logistics — it's a SUPPORT strategy.
+    </div>
+
+    <div class="pull-quote mt4">
+      <p>"I am not sharing technology today; I am sharing strategies that helped students succeed. Small instructional design decisions can create meaningful changes in student experiences."</p>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('action')">Next: Take It Back →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('demo')">← Live Demo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 8: TAKE IT BACK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-action" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:var(--violet-light);color:#6B21A8"><span style="width:8px;height:8px;border-radius:50%;background:var(--violet);display:inline-block"></span> Step 5 · Action — What to Do This Week</div>
+      <h2 class="pg-title">What you can do<br>this week</h2>
+      <p class="pg-sub">You don't need to build the perfect website. You just need to reduce one barrier for your students. Here are four concrete things you can act on starting today.</p>
+    </div>
+
+    <div class="action-cards">
+      <div class="action-card" style="background:#EFF6FF;border-color:#BFDBFE">
+        <div class="ac-icon">🚪</div>
+        <div class="ac-title" style="color:#1D4ED8">Reduce Barriers</div>
+        <div class="ac-desc" style="color:#3b82f6">Create one central Google Site link for all your materials. Give students one place to go — no more hunting through emails or multiple platforms.</div>
+        <div class="ac-this-week" style="color:#1D4ED8;border-color:#BFDBFE">This week: Start a blank Google Site at sites.google.com</div>
+      </div>
+      <div class="action-card" style="background:#F0FDF4;border-color:#86EFAC">
+        <div class="ac-icon">🔓</div>
+        <div class="ac-title" style="color:#166534">Improve Access</div>
+        <div class="ac-desc" style="color:#16a34a">Make materials available before, during, and after class — supporting both synchronous and asynchronous learners who miss sessions or need to review.</div>
+        <div class="ac-this-week" style="color:#166534;border-color:#86EFAC">This week: Upload your next 2 weeks of materials to Drive and link them</div>
+      </div>
+      <div class="action-card" style="background:var(--teal-light);border-color:#A0D8E0">
+        <div class="ac-icon">💪</div>
+        <div class="ac-title" style="color:var(--teal-dark)">Boost Confidence</div>
+        <div class="ac-desc" style="color:#0F7080">When learners can navigate easily, they show up more engaged, more prepared, and more confident. The organisation itself sends a message of care.</div>
+        <div class="ac-this-week" style="color:var(--teal-dark);border-color:#A0D8E0">This week: Tell students where to find everything — one sentence, one link</div>
+      </div>
+      <div class="action-card" style="background:var(--orange-light);border-color:#FED7AA">
+        <div class="ac-icon">🤝</div>
+        <div class="ac-title" style="color:#9A3412">Support Learners</div>
+        <div class="ac-desc" style="color:#c2410c">Small design choices send a powerful message: <em>"I see you, and I've set this up for your success."</em> That signal alone changes how students show up.</div>
+        <div class="ac-this-week" style="color:#9A3412;border-color:#FED7AA">This week: Add a "Contact Me" section so students know you're reachable</div>
+      </div>
+    </div>
+
+    <!-- Resources -->
+    <div class="card mt4">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">Resources to get started right now</h3>
+      <div class="resource-links">
+        <div class="res-link" onclick="alert('Open: sites.google.com')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span><strong>Google Sites</strong> — Start a new site at sites.google.com (free with any Google account)</span>
+        </div>
+        <div class="res-link" onclick="alert('Open: support.google.com/sites')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span><strong>Google Sites Help Centre</strong> — Step-by-step guides, video tutorials, and templates</span>
+        </div>
+        <div class="res-link" onclick="alert('Open: workspace.google.com/products/sites')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span><strong>Google Workspace for Education</strong> — Overview and free educator features</span>
+        </div>
+        <div class="res-link" onclick="alert('Share your actual class site link here')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span><strong>Sen's example class site</strong> — The live Google Site from today's demo (add your URL here)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future workshops -->
+    <h3 style="font-size:1rem;font-weight:600;margin:2rem 0 .75rem">Coming up — next workshops in this series</h3>
+    <div class="workshop-preview">
+      <div class="wp-card">
+        <div class="wp-head" style="background:#4285F4">Workshop 1 · Coming up</div>
+        <div class="wp-body">
+          <h4>Building a Classroom Website</h4>
+          <p>A hands-on session where you'll build your own class Google Site from scratch — with modules, resources, and a contact section.</p>
+          <div class="wp-date">Registration coming soon — watch your email</div>
+        </div>
+      </div>
+      <div class="wp-card">
+        <div class="wp-head" style="background:var(--green)">Workshop 2 · Coming up</div>
+        <div class="wp-body">
+          <h4>Student Digital Portfolios</h4>
+          <p>Help students document their learning journey, showcase projects and skills, and build a digital portfolio they can share with the world.</p>
+          <div class="wp-date">Registration coming soon — watch your email</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-amber" onclick="goPage('survey2')">Final step: Take-Aways →</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('results')">← What Changed</button>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 9: TAKE-AWAYS (Survey 2)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="page-survey2" class="page">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="stage-chip" style="background:var(--orange-light);color:#9A3412"><span style="width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block"></span> Step 5 · Action — Take-Away Survey</div>
+      <h2 class="pg-title">Before you go —<br>what are you taking away?</h2>
+      <p class="pg-sub">Take 3 minutes to fill in this reflection. Once everyone's submitted, we'll display the responses live on screen together — a fitting end to a session about one link, one place, everything connected.</p>
+    </div>
+
+    <div class="ta-form-wrap">
+      <div class="ta-bar">
+        <svg width="20" height="20" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#E0622A"/><path d="M14 24L21 31L34 18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="tname">📝 Google Forms — Workshop Take-Away Reflection</span>
+        <button class="tlink" onclick="alert('Replace with your actual Google Form link')">Open in new tab ↗</button>
+      </div>
+      <div class="ta-body">
+        <div class="form-title">Workshop Reflection — What Are You Taking Away?</div>
+        <div class="form-desc">Your honest responses help Sen improve the workshop and give us a great closing moment together. Takes about 3 minutes.</div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">1</div>The ONE thing you are taking away from today's workshop</label>
+          <textarea class="text-input" style="margin-left:34px;width:calc(100% - 34px)" placeholder="e.g. I'm going to create a Google Site for my class next week and put everything in one place…" rows="3"></textarea>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">2</div>The FIRST thing you will try in your classroom or program this week</label>
+          <textarea class="text-input" style="margin-left:34px;width:calc(100% - 34px)" placeholder="e.g. I'll send students one Google Drive link instead of attaching files to emails…" rows="2"></textarea>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">3</div>Has today's session shifted how you think about organising your course materials?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="ta3"> Absolutely — I'm rethinking my whole setup</label>
+            <label class="radio-opt"><input type="radio" name="ta3"> Somewhat — I have a few ideas I want to explore</label>
+            <label class="radio-opt"><input type="radio" name="ta3"> A little — I need to see it in practice first</label>
+            <label class="radio-opt"><input type="radio" name="ta3"> Not really — my current setup already works well</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">4</div>Which Google tool are you most excited to explore further?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="ta4"> Google Sites — building the hub itself</label>
+            <label class="radio-opt"><input type="radio" name="ta4"> Google Forms — surveys and feedback with students</label>
+            <label class="radio-opt"><input type="radio" name="ta4"> Google Docs — collaborative documents and activities</label>
+            <label class="radio-opt"><input type="radio" name="ta4"> Google Drive — organised file storage and sharing</label>
+            <label class="radio-opt"><input type="radio" name="ta4"> All of them — I want to try everything</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">5</div>What's the biggest obstacle stopping you from setting up a centralised hub right now?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="checkbox"> Time — I don't have enough time to set it up</label>
+            <label class="radio-opt"><input type="checkbox"> Confidence — I'm not sure how to use Google Sites yet</label>
+            <label class="radio-opt"><input type="checkbox"> Permission — I need approval from my organisation</label>
+            <label class="radio-opt"><input type="checkbox"> Student access — I'm not sure all my students have Google accounts</label>
+            <label class="radio-opt"><input type="checkbox"> Nothing — I'm ready to start right now</label>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">6</div>How would you rate today's session overall?</label>
+          <div class="star-row" id="stars">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">7</div>Any questions for Sen, or anything you wish we'd covered today?</label>
+          <textarea class="text-input" style="margin-left:34px;width:calc(100% - 34px)" placeholder="Questions, comments, suggestions — all welcome…" rows="3"></textarea>
+        </div>
+
+        <div class="fq">
+          <label><div class="fq-num" style="background:var(--orange)">8</div>Would you like to be notified about the next workshops in this series?</label>
+          <div class="radio-grp">
+            <label class="radio-opt"><input type="radio" name="ta8"> Yes — add me to the list</label>
+            <label class="radio-opt"><input type="radio" name="ta8"> Maybe — I'll decide later</label>
+            <label class="radio-opt"><input type="radio" name="ta8"> No thanks</label>
+          </div>
+          <input class="text-input" type="email" placeholder="Email address (if you said Yes above)…" style="margin-left:34px;width:calc(100% - 34px);margin-top:8px">
+        </div>
+
+        <div class="form-footer">
+          <div class="live-badge"><div class="live-dot" style="background:var(--orange-dark,#c44f1a)"></div>Responses display live on screen</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-orange" onclick="alert('Replace with your Forms response summary link')">View live results ↗</button>
+            <button class="btn btn-orange" onclick="alert('In the real Form, this submits the response')">Submit →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR code -->
+    <div class="qr-strip mt3" style="background:var(--orange-light);border:1px solid #FED7AA">
+      <div class="qr-placeholder" style="border-color:#FDBA74">QR<br>Code<br>Here</div>
+      <div class="qr-info">
+        <h4 style="color:#9A3412">Scan to open the take-away form</h4>
+        <p style="color:#C2410C">Replace this with your actual take-away Google Form QR code. Display it large on the projector. After 3–4 minutes, open the response summary and display it for the group — it's a wonderful closing moment.</p>
+      </div>
+    </div>
+
+    <!-- Live results box -->
+    <div class="live-results-box mt3">
+      <h3>Live Response Display — The Closing Moment</h3>
+      <p>Once participants start submitting, open the Google Forms response summary link on the projector. Read out the take-aways together. The room will see their own words reflected back — exactly what a centralized, connected workshop experience looks like in practice.</p>
+      <div class="btns">
+        <button class="btn btn-orange" onclick="alert('Add your Google Forms summary link here')">Open live results on projector ↗</button>
+        <button class="btn btn-outline btn-orange" onclick="alert('Download or export your responses')">Download responses</button>
+      </div>
+    </div>
+
+    <!-- Facilitator tips -->
+    <div class="facilitator-note mt3">
+      <div class="fn-title">Facilitator notes — closing the session</div>
+      <div class="fn-tips">
+        <div class="fn-tip">Display the response summary on the projector as submissions come in. Read out a few answers to Q1 ("one thing you're taking away") out loud.</div>
+        <div class="fn-tip">Point to Q5 results (obstacles) and say: <em>"Let's talk about these barriers briefly — who mentioned time? Who mentioned confidence? Let's see if we can address those before you leave today."</em></div>
+        <div class="fn-tip">Refer back to the Google Doc from the opening (Page 2) — pull it up and say: <em>"At the start you said your challenge was [navigation / time / etc.]. Does today's session connect to that for you?"</em></div>
+        <div class="fn-tip">Close by saying: <em>"Everything you filled in today — the intro doc, both surveys — is now in Google, organized, shareable, and accessible. That's exactly what we built for your students. Now you've experienced it yourself."</em></div>
+      </div>
+    </div>
+
+    <div class="closing-quote mt4">
+      <p>"This is my journey of identifying a challenge, learning from experience, creating a solution, and returning with practices that may help other educators. I am not sharing technology today — I am sharing strategies that helped students succeed. I hope they help yours too."</p>
+      <cite>— Senthilkumar Muthiya, BRITFRIT 2025</cite>
+    </div>
+
+    <div class="mt4" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-teal" onclick="goPage('home')">← Back to Home</button>
+      <button class="btn btn-outline btn-teal" onclick="goPage('action')">← Take It Back</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="ft-brand">Centralized Learning Spaces to Support Learner Success</div>
+  <div class="ft-meta">Senthilkumar Muthiya · Providence Public Library — Professional Pathways · BRITFRIT 2025</div>
+  <div class="ft-tools">
+    <div class="ft-tool"><div class="ft-dot" style="background:#01586A"></div>Google Sites — the hub</div>
+    <div class="ft-tool"><div class="ft-dot" style="background:#4285F4"></div>Google Docs — icebreaker</div>
+    <div class="ft-tool"><div class="ft-dot" style="background:#34A853"></div>Google Forms — practice survey</div>
+    <div class="ft-tool"><div class="ft-dot" style="background:#E0622A"></div>Google Forms — take-aways</div>
+    <div class="ft-tool"><div class="ft-dot" style="background:#FBBC05"></div>Google Drive — resources</div>
+  </div>
+  <div class="ft-copy">Built as a workshop companion — replace all placeholder links, QR codes, and URLs before your session.</div>
+</footer>
+
+<script>
+// ═══ PAGE NAVIGATION ═══
+const pages = ['home','whos-here','challenge','survey1','solution','demo','results','action','survey2'];
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  const page = document.getElementById('page-' + id);
+  if (page) {
+    page.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const btn = document.querySelector(`.nav-btn[onclick*="'${id}'"]`);
+  if (btn) btn.classList.add('active');
+
+  updateMonroe(id);
+  updateProgress(id);
+}
+
+// ═══ MONROE BAR ═══
+const monroeMap = {
+  'home': -1,
+  'whos-here': 0,
+  'challenge': 1,
+  'survey1': 1,
+  'solution': 2,
+  'demo': 2,
+  'results': 3,
+  'action': 4,
+  'survey2': 4,
+};
+
+function updateMonroe(id) {
+  const step = monroeMap[id] ?? -1;
+  document.querySelectorAll('.monroe-step-label').forEach((el, i) => {
+    el.classList.remove('active','done');
+    if (i === step) el.classList.add('active');
+    else if (i < step) el.classList.add('done');
+  });
+}
+
+// ═══ PROGRESS ═══
+function updateProgress(id) {
+  const idx = pages.indexOf(id);
+  const pct = idx < 0 ? 0 : Math.round((idx / (pages.length - 1)) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ═══ STAR RATING ═══
+let rating = 0;
+document.querySelectorAll('#stars .star').forEach(star => {
+  star.addEventListener('click', () => {
+    rating = +star.dataset.v;
+    document.querySelectorAll('#stars .star').forEach(s =>
+      s.classList.toggle('lit', +s.dataset.v <= rating));
+  });
+  star.addEventListener('mouseenter', () => {
+    document.querySelectorAll('#stars .star').forEach(s =>
+      s.style.color = +s.dataset.v <= +star.dataset.v ? 'var(--amber)' : 'var(--border)');
+  });
+  document.getElementById('stars').addEventListener('mouseleave', () => {
+    document.querySelectorAll('#stars .star').forEach(s =>
+      s.style.color = +s.dataset.v <= rating ? 'var(--amber)' : 'var(--border)');
+  });
+});
+
+// ═══ INITIALISE ═══
+updateProgress('home');
+</script>
+</body>
+</html>
